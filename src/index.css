@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #0a0b0f;
+  --color-sidebar: #07080c;
+  --color-surface: #10131a;
+  --color-surface2: #151924;
+  --color-surface3: #1b2030;
+  --color-line: #242a38;
+  --color-line-soft: #1b202b;
+  --color-ink: #e9ecf3;
+  --color-ink-soft: #c3c9d6;
+  --color-muted: #8992a6;
+  --color-faint: #5d6578;
+  --color-primary: #7c6cff;
+  --color-primary-soft: #9a8dff;
+  --color-primary-deep: #5a4be0;
+  --color-cyan: #22d3ee;
+  --color-success: #34d399;
+  --color-warning: #f5b544;
+  --color-danger: #f87171;
+  --color-info: #60a5fa;
+
+  --radius-card: 14px;
+  --font-sans: "Inter", "SF Pro Text", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", ui-monospace, "JetBrains Mono", Menlo, Consolas,
+    monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background-color: rgb(124 108 255 / 0.32);
+    color: #fff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.014em;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(124 108 255 / 0.65);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .app-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #2a3142 transparent;
+  }
+  .app-scroll::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  .app-scroll::-webkit-scrollbar-thumb {
+    background: #2a3142;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .app-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .panel {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .hairline {
+    border-color: var(--color-line);
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, #e9ecf3 0%, #b7adff 55%, #6fe6f7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .grid-noise {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      rgb(255 255 255 / 0.045) 1px,
+      transparent 0
+    );
+    background-size: 22px 22px;
+  }
+
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--color-surface2) 0%,
+      var(--color-surface3) 50%,
+      var(--color-surface2) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.24s ease-out both;
+}
+.animate-pop-in {
+  animation: pop-in 0.18s ease-out both;
+}
+
+/* FullCalendar dark theme */
+.fc {
+  --fc-border-color: var(--color-line);
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: var(--color-surface2);
+  --fc-today-bg-color: rgb(124 108 255 / 0.09);
+  --fc-event-bg-color: var(--color-primary);
+  --fc-event-border-color: transparent;
+  --fc-event-text-color: #fff;
+  --fc-list-event-hover-bg-color: var(--color-surface2);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+.fc .fc-toolbar-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.fc .fc-button {
+  background: var(--color-surface2);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink-soft);
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  text-transform: capitalize;
+  box-shadow: none;
+}
+.fc .fc-button:hover {
+  background: var(--color-surface3);
+  color: var(--color-ink);
+}
+.fc .fc-button-primary:not(:disabled).fc-button-active,
+.fc .fc-button-primary:not(:disabled):active {
+  background: var(--color-primary-deep);
+  border-color: var(--color-primary-deep);
+  color: #fff;
+}
+.fc .fc-col-header-cell-cushion,
+.fc .fc-daygrid-day-number,
+.fc .fc-list-day-text,
+.fc .fc-list-day-side-text {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+.fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+  color: var(--color-primary-soft);
+  font-weight: 700;
+}
+.fc-event {
+  border-radius: 6px;
+  padding: 1px 4px;
+  cursor: pointer;
+}
+
+/* Print / PDF (financial documents) */
+@media print {
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .print-sheet * {
+    color: #111 !important;
+    border-color: #ddd !important;
+  }
+  @page {
+    margin: 16mm;
+  }
+}

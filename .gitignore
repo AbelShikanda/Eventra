@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+dist-ssr/
+*.local
+
+# environment & secrets
+.env
+.env.*
+!.env.example
+
+# local operational data (never commit live records)
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+data/
+storage/
+backups/
+
+# editor / os
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# tauri build artifacts (when enabled)
+src-tauri/target/
+src-tauri/gen/

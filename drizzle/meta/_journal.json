@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796953211815,
+      "tag": "0000_harsh_masque",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796954298247,
+      "tag": "0001_supreme_warlock",
+      "breakpoints": true
+    }
+  ]
+}
