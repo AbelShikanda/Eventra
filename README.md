@@ -132,4 +132,4 @@ docs/                  architecture notes
 
 All sidebar routes resolve to implemented pages. TypeScript typechecking and the production build pass. Browser smoke testing covered all main routes and the quotation → payment → receipt flow against the demo database.
 
-Not yet done: Git initialization/commits, automated tests, and Tauri packaging (blocked on Rust).
+Not yet done: automated tests and Tauri packaging (blocked on Rust).
