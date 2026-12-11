@@ -13,7 +13,8 @@ No server is required. Records, uploaded files and audit history live on the dev
 - IndexedDB for database persistence and file blobs
 - React Router (hash routing, so it works from any static host or packaged shell)
 - Recharts for historical intelligence
-- jsPDF for quotations, invoices and receipts
+- jsPDF for quotations, invoices, receipts, contracts and QR invitation passes
+- `qrcode` for guest invitation QR codes
 
 ## Getting started
 
@@ -29,6 +30,19 @@ npm run typecheck   # TypeScript only
 npm run build       # typecheck + production build
 npm run preview     # serve the production build
 ```
+
+## Desktop launcher (Linux)
+
+`scripts/launch-eventra.sh` serves the production build locally and opens it in a Chromium app window.
+
+```bash
+scripts/launch-eventra.sh            # build if needed, start, open
+scripts/launch-eventra.sh --rebuild  # rebuild, restart, open
+scripts/launch-eventra.sh --stop     # stop the local server
+scripts/launch-eventra.sh --status   # check whether it is running
+```
+
+The launcher keeps its own browser profile under `~/.config/eventra-app`, logs to `~/.local/state/eventra/launcher.log`, and uses port `4173` by default (`EVENTRA_PORT` overrides it). The repository does not include a desktop `.desktop` file installer; create one pointing at the launcher if you want a desktop icon.
 
 ## What is implemented
 
@@ -65,10 +79,18 @@ npm run preview     # serve the production build
 ### Finance
 - Budgets with estimated, quoted, committed, actual and paid positions, variance and overrun detection
 - Quotations, proformas and invoices generated from recorded event lines
+- Itemised on-screen invoice preview showing every line, quantity, unit price, amount, tax and balance before printing or downloading
 - Numbered payments and automatically issued receipts
 - Invoice balance/status updates, financial transaction entries and audit logs
 - Printable quotations/invoices and receipts
 - Financial and commercial reporting from actual recorded documents
+
+### Contracts and signatures
+- Contract register with client, event, linked quotation, value, dates, version and status
+- Five ready-to-edit client agreement templates: event services, booking and payment, cancellation, liability/risk and photo consent
+- Create a contract from a template or from scratch; edit clauses, print, download PDF or hand off for signature
+- Electronic signature recording with signer name, timestamp and note; signed state appears on the document
+- Email, SMS and WhatsApp signature hand-offs recorded as prepared hand-offs rather than claimed deliveries
 
 ### Compliance and operations
 - Event-specific compliance requirements with application/approval status, issuing authority, deadlines and criticality
@@ -76,6 +98,13 @@ npm run preview     # serve the production build
 - Launch decisions with reviewer, reason and timestamp; clearance is blocked while blockers remain
 - Security plans with provider, staffing, coverage, entry management, costs and confirmation
 - Server/staff shift assignments with cost, responsibilities and confirmation
+
+### Guest invitations
+- QR pass for every guest on an event, with guest, event, tier, access and invitation code embedded in the QR payload
+- Distinct gold VIP pass design and VIP access entitlements versus standard guest passes
+- Print or download one pass, filtered passes or every pass as a PDF with details attached
+- Email, WhatsApp or SMS invitation hand-off with the downloadable pass ready to attach
+- Invitation status tracking per guest
 
 ### Communications and documents
 - Templates with variable rendering (`{{client_name}}`, `{{event_name}}`, etc.)

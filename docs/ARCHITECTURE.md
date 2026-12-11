@@ -60,6 +60,7 @@ Tables are defined in `src/lib/db/schema.ts`. Main groups:
 - Budgets, budget items, budget categories, financial transactions
 - Quotations, invoices (same table with `docType`), payments, receipts
 - Communications and templates
+- Contracts with signature and send records
 - Documents, audit logs, notifications, settings, users
 
 Most root records carry `isDemo` so sample data can be removed without touching real records.
@@ -103,6 +104,28 @@ Most root records carry `isDemo` so sample data can be removed without touching 
 - Launch decisions are stored in `settings` under `launch:<eventId>` as JSON with decision, reason, reviewer and timestamp.
 - Clearing launch is refused while blockers remain. A blocked decision is always allowed and recorded.
 - Compliance statuses are never automatically set to verified.
+
+## Contracts and signatures
+
+`src/lib/services/contracts.ts`
+
+- Contract templates are code-defined starting points with merge variables for client, event, value, deposit and quotation number.
+- Creating a contract from a template fills the variables into the editable body. The stored body is the contract's own copy.
+- Editing a contract increments its version; financial and signature fields are retained.
+- Printing renders the stored body plus parties, event, value and signature blocks.
+- `Send for signature` opens the device email/SMS/WhatsApp app and records a prepared hand-off in communications. It does not claim delivery.
+- `Sign now` records signer name, email, timestamp and note locally and marks the contract signed. This is an internal electronic signature record, not a cryptographic signature service.
+- PDF generation is in `generateContractPdf()` and supports save or print.
+
+## Guest QR invitations
+
+`src/lib/services/invitations.ts`
+
+- Invitation passes are derived from event guest records, so there is no duplicate guest list.
+- VIP status selects the pass tier and access entitlements.
+- The QR payload is JSON containing the invitation code, guest, event, tier and access details, allowing a scanner to read the attached information without a server.
+- `generateInvitationPdf` renders two passes per A4 page with embedded QR images and full details.
+- Sending invitations uses the same device hand-off model as contracts; the pass PDF is downloaded and attached by the user.
 
 ## Culinary costing
 
@@ -149,4 +172,5 @@ The UI has no browser-only backend dependency beyond IndexedDB, SQLite WASM and 
 - `npm run build`
 - Headless Chrome smoke test across all sidebar routes
 - Browser service test for quotation creation, payment recording, receipt generation and recipe costing
+- Browser flow tests for contract template creation, PDF preview, electronic signature recording, itemised invoice preview and QR invitation rendering
 - Demo boot verification with persistence across reloads
