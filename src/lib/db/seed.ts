@@ -1654,7 +1654,7 @@ export function seedDemoData(db: AppDatabase): void {
         id: uid(),
         eventId: eventGala,
         guestId,
-        invitationStatus: i < 4 ? "accepted" : i === 4 ? "sent" : "pending",
+        invitationStatus: i < 4 ? "confirmed" : i === 4 ? "invited" : "pending",
         attendanceConfirmed: i < 4,
       })),
     )

@@ -1,6 +1,7 @@
 import initSqlJs from "sql.js";
 import initSql from "../../../drizzle/0000_harsh_masque.sql?raw";
 import eventMenuItems from "../../../drizzle/0001_supreme_warlock.sql?raw";
+import contracts from "../../../drizzle/0002_ambitious_blue_marvel.sql?raw";
 
 type SqliteDb = InstanceType<Awaited<ReturnType<typeof initSqlJs>>["Database"]>;
 
@@ -18,6 +19,7 @@ export interface Migration {
 export const migrations: Migration[] = [
   { id: "0000_init", name: "Initial schema", sql: initSql },
   { id: "0001_event_menu_items", name: "Event menu selections", sql: eventMenuItems },
+  { id: "0002_contracts", name: "Client contracts", sql: contracts },
 ];
 
 export interface MigrationResult {

@@ -15,6 +15,7 @@ import {
   Pencil,
   Plus,
   Printer,
+  QrCode,
   Send,
   Trash2,
   Users,
@@ -1668,7 +1669,7 @@ function GuestsTab({ data, setTab }: { data: EventWorkspaceData; setTab: SetTab 
   const [form, setForm] = React.useState({ guestId: "", invitationStatus: "pending", notes: "" });
   const available = data.allGuests.filter((g) => !data.eventGuests.some((eg) => eg.guestId === g.id));
   const confirmed = data.eventGuests.filter((g) => g.attendanceConfirmed).length;
-  const invited = data.eventGuests.filter((g) => g.invitationStatus === "invited").length;
+  const invited = data.eventGuests.filter((g) => ["invited", "sent"].includes(g.invitationStatus)).length;
 
   const add = () => {
     if (!form.guestId) return toast.error("Select a guest");
@@ -1697,7 +1698,7 @@ function GuestsTab({ data, setTab }: { data: EventWorkspaceData; setTab: SetTab 
         <Stat label="Confirmed" value={confirmed} />
         <Stat label="VIP" value={data.eventGuests.filter((g) => g.guest?.vip).length} />
       </div>
-      <Panel title="Guest list" action={<div className="flex gap-2"><Button size="sm" variant="ghost" onClick={() => setTab("food")}>Food plan</Button><Button size="sm" onClick={() => setOpen(true)}><Plus className="size-3.5" /> Add guest</Button></div>}>
+      <Panel title="Guest list" action={<div className="flex gap-2"><Button size="sm" variant="ghost" onClick={() => setTab("food")}>Food plan</Button><Button size="sm" variant="secondary" onClick={() => navigate(`/invitations?event=${data.event.id}`)}><QrCode className="size-3.5" /> QR passes</Button><Button size="sm" onClick={() => setOpen(true)}><Plus className="size-3.5" /> Add guest</Button></div>}>
         {data.eventGuests.length === 0 ? (
           <EmptyState compact icon={Users} title="No guests added" description="Add guests from the guest directory and track invitations." />
         ) : (
@@ -1709,7 +1710,7 @@ function GuestsTab({ data, setTab }: { data: EventWorkspaceData; setTab: SetTab 
                   <Td><div className="font-medium text-ink">{eg.guest?.name ?? "—"}{eg.guest?.vip && <Badge tone="primary" className="ml-2">VIP</Badge>}</div><div className="text-[11px] text-faint">{eg.guest?.email ?? eg.guest?.phone ?? ""}</div></Td>
                   <Td>{eg.guest?.category ?? "—"}</Td>
                   <Td className="max-w-[160px] truncate">{eg.guest?.dietary ?? "—"}</Td>
-                  <Td><Select value={eg.invitationStatus} onChange={(e) => update(eg.id, "invitationStatus", e.target.value)} className="h-8 w-32 text-[11.5px]">{["pending", "invited", "confirmed", "declined", "waitlist"].map((st) => <option key={st} value={st}>{humanizeStatus(st)}</option>)}</Select></Td>
+                  <Td><Select value={eg.invitationStatus} onChange={(e) => update(eg.id, "invitationStatus", e.target.value)} className="h-8 w-32 text-[11.5px]">{["pending", "invited", "sent", "accepted", "confirmed", "declined", "waitlist"].map((st) => <option key={st} value={st}>{humanizeStatus(st)}</option>)}</Select></Td>
                   <Td><Checkbox checked={eg.attendanceConfirmed} onChange={(v) => update(eg.id, "attendanceConfirmed", v)} label={eg.attendanceConfirmed ? "Yes" : "No"} /></Td>
                   <Td className="text-right"><Button size="iconSm" variant="ghost" onClick={() => { const db = getDb(); db.delete(s.eventGuests).where(eq(s.eventGuests.id, eg.id)).run(); logAudit(db, { entityType: "event_guest", entityId: eg.id, action: "delete" }); refresh(); }}><Trash2 className="size-3.5" /></Button></Td>
                 </Tr>
@@ -1724,7 +1725,7 @@ function GuestsTab({ data, setTab }: { data: EventWorkspaceData; setTab: SetTab 
         ) : (
           <div className="space-y-3">
             <Field label="Guest" required><Select value={form.guestId} onChange={(e) => setForm({ ...form, guestId: e.target.value })}><option value="">— Select guest —</option>{available.map((g) => <option key={g.id} value={g.id}>{g.name} · {g.category}{g.vip ? " · VIP" : ""}</option>)}</Select></Field>
-            <Field label="Invitation status"><Select value={form.invitationStatus} onChange={(e) => setForm({ ...form, invitationStatus: e.target.value })}>{["pending", "invited", "confirmed", "declined", "waitlist"].map((st) => <option key={st} value={st}>{humanizeStatus(st)}</option>)}</Select></Field>
+            <Field label="Invitation status"><Select value={form.invitationStatus} onChange={(e) => setForm({ ...form, invitationStatus: e.target.value })}>{["pending", "invited", "sent", "accepted", "confirmed", "declined", "waitlist"].map((st) => <option key={st} value={st}>{humanizeStatus(st)}</option>)}</Select></Field>
             <Field label="Notes"><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
           </div>
         )}

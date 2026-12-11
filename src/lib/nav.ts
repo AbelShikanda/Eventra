@@ -59,6 +59,7 @@ import {
   BadgeCheck,
   Paperclip,
   ScrollText,
+  QrCode,
   Settings,
 } from "lucide-react";
 
@@ -131,6 +132,7 @@ export const navGroups: NavGroup[] = [
       { label: "Inventory", to: "/inventory", icon: Boxes },
       { label: "Catering", to: "/catering", icon: ChefHat },
       { label: "Servers", to: "/servers", icon: ConciergeBell },
+      { label: "Invitations", to: "/invitations", icon: QrCode },
       { label: "Security", to: "/security", icon: Shield },
       { label: "Service providers", to: "/service-providers", icon: Briefcase },
     ],

@@ -12,6 +12,8 @@ export type AuditAction =
   | "issue"
   | "payment"
   | "launch_decision"
+  | "send"
+  | "sign"
   | "verify";
 
 export interface AuditEntry {

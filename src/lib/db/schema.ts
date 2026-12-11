@@ -844,6 +844,40 @@ export const documents = sqliteTable("documents", {
   ...ts(),
 });
 
+export const contracts = sqliteTable("contracts", {
+  id: id(),
+  number: text("number").notNull(),
+  title: text("title").notNull(),
+  contractType: text("contract_type").notNull().default("Event services"),
+  clientId: text("client_id")
+    .notNull()
+    .references(() => clients.id, { onDelete: "cascade" }),
+  eventId: text("event_id").references(() => events.id, {
+    onDelete: "set null",
+  }),
+  quotationId: text("quotation_id").references(() => quotations.id, {
+    onDelete: "set null",
+  }),
+  status: text("status").notNull().default("draft"),
+  version: integer("version").notNull().default(1),
+  issueDate: text("issue_date"),
+  effectiveDate: text("effective_date"),
+  expiryDate: text("expiry_date"),
+  value: real("value").notNull().default(0),
+  currency: text("currency").notNull().default("KES"),
+  body: text("body").notNull().default(""),
+  signerName: text("signer_name"),
+  signerEmail: text("signer_email"),
+  sentAt: text("sent_at"),
+  sentChannel: text("sent_channel"),
+  signedByName: text("signed_by_name"),
+  signedAt: text("signed_at"),
+  signatureNote: text("signature_note"),
+  notes: text("notes"),
+  ...demo(),
+  ...ts(),
+});
+
 /* --------------------------------- System -------------------------------- */
 
 export const auditLogs = sqliteTable("audit_logs", {
@@ -888,6 +922,7 @@ export type ReadinessItem = typeof readinessItems.$inferSelect;
 export type Supplier = typeof suppliers.$inferSelect;
 export type Personnel = typeof personnel.$inferSelect;
 export type DocumentRow = typeof documents.$inferSelect;
+export type Contract = typeof contracts.$inferSelect;
 export type Communication = typeof communications.$inferSelect;
 export type Guest = typeof guests.$inferSelect;
 export type Sponsor = typeof sponsors.$inferSelect;

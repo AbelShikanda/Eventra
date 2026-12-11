@@ -16,6 +16,8 @@ function prefixFor(db: AppDatabase, docType: string): string {
       return read("invoicePrefix", "INV");
     case "receipt":
       return read("receiptPrefix", "RCP");
+    case "contract":
+      return read("contractPrefix", "CON");
     case "proforma":
       return read("proformaPrefix", "PRO");
     case "credit_note":
@@ -31,13 +33,18 @@ function prefixFor(db: AppDatabase, docType: string): string {
  */
 export function nextDocumentNumber(
   db: AppDatabase,
-  docType: "quotation" | "invoice" | "proforma" | "credit_note" | "receipt",
+  docType: "quotation" | "invoice" | "proforma" | "credit_note" | "receipt" | "contract",
 ): string {
   const prefix = prefixFor(db, docType);
   const year = new Date().getFullYear();
 
   if (docType === "receipt") {
     const rows = db.select({ id: s.receipts.id }).from(s.receipts).all();
+    return `${prefix}-${year}-${String(rows.length + 1).padStart(4, "0")}`;
+  }
+
+  if (docType === "contract") {
+    const rows = db.select({ id: s.contracts.id }).from(s.contracts).all();
     return `${prefix}-${year}-${String(rows.length + 1).padStart(4, "0")}`;
   }
 

@@ -37,6 +37,12 @@ const IntelligencePage = lazy(() =>
 const EventWorkspacePage = lazy(() =>
   import("@/pages/events/EventWorkspace").then((m) => ({ default: m.EventWorkspacePage })),
 );
+const ContractsPage = lazy(() =>
+  import("@/pages/contracts/ContractsPage").then((m) => ({ default: m.ContractsPage })),
+);
+const InvitationsPage = lazy(() =>
+  import("@/pages/invitations/InvitationsPage").then((m) => ({ default: m.InvitationsPage })),
+);
 
 function Boot({ children }: { children: React.ReactNode }) {
   const { ready, error } = useApp();
@@ -127,6 +133,7 @@ export function App() {
               <Route path="inventory" element={<IngredientsPage initialTab="movements" />} />
               <Route path="catering" element={<CateringPage />} />
               <Route path="servers" element={<ServersPage />} />
+              <Route path="invitations" element={<Page><InvitationsPage /></Page>} />
               <Route path="security" element={<SecurityPage />} />
               <Route path="service-providers" element={<ModuleRoute configKey="services" />} />
 
@@ -160,7 +167,8 @@ export function App() {
               <Route path="intelligence/financial" element={<Page><IntelligencePage initialTab="financial" /></Page>} />
 
               <Route path="documents" element={<DocumentsPage />} />
-              <Route path="documents/contracts" element={<DocumentsPage initialType="Contract" />} />
+              <Route path="contracts" element={<Page><ContractsPage /></Page>} />
+              <Route path="documents/contracts" element={<Page><ContractsPage /></Page>} />
               <Route path="documents/permits" element={<DocumentsPage initialType="Permit" />} />
               <Route path="documents/receipts" element={<DocumentsPage initialType="Receipt" />} />
               <Route path="documents/attachments" element={<DocumentsPage initialType="Attachment" />} />

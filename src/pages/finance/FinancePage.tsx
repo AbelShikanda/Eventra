@@ -2,7 +2,7 @@ import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { desc, eq } from "drizzle-orm";
 import { toast } from "sonner";
-import { Download, FileText, Plus, Printer, ReceiptText, Search } from "lucide-react";
+import { Download, Eye, FileText, Plus, Printer, ReceiptText, Search } from "lucide-react";
 import { getDb } from "@/lib/db/client";
 import * as s from "@/lib/db/schema";
 import { useApp, useDbQuery } from "@/context/AppContext";
@@ -11,7 +11,8 @@ import {
   createQuotationForEvent,
   recordPayment,
 } from "@/lib/services/finance";
-import { generateDocumentPdf, generateReceiptPdf } from "@/lib/services/pdf";
+import { generateDocumentPdf, generateReceiptPdf, type PrintableDocument } from "@/lib/services/pdf";
+import { InvoicePreview } from "./InvoicePreview";
 import { logAudit } from "@/lib/services/audit";
 import { formatDate, formatMoney, nowIso } from "@/lib/utils";
 import { PageHeader, EmptyState, StatCard } from "@/components/common";
@@ -102,6 +103,7 @@ export function FinancePage({ initialTab }: { initialTab: FinanceTab }) {
   const data = useDbQuery(loadFinance, []);
   const [search, setSearch] = React.useState("");
   const [docOpen, setDocOpen] = React.useState(false);
+  const [preview, setPreview] = React.useState<PrintableDocument | null>(null);
   const [payOpen, setPayOpen] = React.useState(false);
   const [payTarget, setPayTarget] = React.useState<{ invoiceId: string; amount: number } | null>(null);
   const [form, setForm] = React.useState({ eventId: "", docType: "quotation", taxRate: "16", discount: "0", additionalCharges: "0" });
@@ -168,9 +170,17 @@ export function FinancePage({ initialTab }: { initialTab: FinanceTab }) {
     }
   };
 
-  const pdf = (id: string) => {
+  const openPreview = (id: string) => {
     try {
-      generateDocumentPdf(buildPrintableFromQuotation(getDb(), id));
+      setPreview(buildPrintableFromQuotation(getDb(), id));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not open document");
+    }
+  };
+
+  const pdf = (id: string, action: "save" | "print" = "save") => {
+    try {
+      generateDocumentPdf(buildPrintableFromQuotation(getDb(), id), action);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not generate PDF");
     }
@@ -293,6 +303,7 @@ export function FinancePage({ initialTab }: { initialTab: FinanceTab }) {
                         {q.docType === "invoice" && q.balanceDue > 0 && (
                           <Button size="sm" variant="secondary" onClick={() => openPay(q.id, q.balanceDue)}>Pay</Button>
                         )}
+                        <Button size="iconSm" variant="ghost" onClick={() => openPreview(q.id)} aria-label="Preview document"><Eye className="size-3.5" /></Button>
                         <Button size="iconSm" variant="ghost" onClick={() => pdf(q.id)} aria-label="Download PDF"><Download className="size-3.5" /></Button>
                       </div>
                     </Td>
@@ -380,6 +391,27 @@ export function FinancePage({ initialTab }: { initialTab: FinanceTab }) {
           A management fee and deposit are applied from settings. If the event has no recorded billable lines, the document will be created with a zero subtotal rather than inventing prices.
         </div>
         {organizations.length === 0 && <p className="mt-2 text-[11px] text-faint">Tip: add an organization to control document branding.</p>}
+      </Modal>
+
+      <Modal
+        open={!!preview}
+        onClose={() => setPreview(null)}
+        title={preview ? `${preview.number} · ${preview.docTypeLabel}` : "Document preview"}
+        description="Itemised preview of the document that will be printed or downloaded."
+        size="full"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setPreview(null)}>Close</Button>
+            {preview && (
+              <>
+                <Button variant="secondary" onClick={() => generateDocumentPdf(preview, "print")}><Printer className="size-3.5" /> Print</Button>
+                <Button variant="secondary" onClick={() => generateDocumentPdf(preview, "save")}><Download className="size-3.5" /> Download PDF</Button>
+              </>
+            )}
+          </>
+        }
+      >
+        {preview && <InvoicePreview doc={preview} />}
       </Modal>
 
       <Modal open={payOpen} onClose={() => setPayOpen(false)} title="Record payment" description="Recording a payment updates the invoice balance and issues a numbered receipt." footer={<><Button variant="ghost" onClick={() => setPayOpen(false)}>Cancel</Button><Button onClick={savePayment}>Record payment & issue receipt</Button></>}>
